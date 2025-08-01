@@ -1,0 +1,507 @@
+// Variables
+$primary-color: #6366f1;
+$success-color: #10b981;
+$error-color: #ef4444;
+$warning-color: #f59e0b;
+$background-color: #f8fafc;
+$card-background: #ffffff;
+$text-primary: #1e293b;
+$text-secondary: #64748b;
+$border-color: #e2e8f0;
+$shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+$shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+$shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+
+// Mixins
+@mixin flex-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+@mixin card-style {
+  background: $card-background;
+  border-radius: 12px;
+  box-shadow: $shadow-md;
+  border: 1px solid $border-color;
+}
+
+@mixin button-style($bg-color, $text-color: white) {
+  background: $bg-color;
+  color: $text-color;
+  border: none;
+  border-radius: 8px;
+  padding: 12px 24px;
+  font-weight: 600;
+  font-size: 14px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  
+  &:hover {
+    transform: translateY(-1px);
+    box-shadow: $shadow-lg;
+  }
+  
+  &:active {
+    transform: translateY(0);
+  }
+}
+
+// Animations
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes slideIn {
+  from { transform: translateX(-20px); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes progressFill {
+  from { width: 0%; }
+  to { width: 100%; }
+}
+
+// Main Component
+.media-test-wizard {
+  max-width: 600px;
+  margin: 0 auto;
+  padding: 24px;
+  background: $background-color;
+  min-height: 100vh;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  
+  .wizard-header {
+    text-align: center;
+    margin-bottom: 32px;
+    animation: fadeIn 0.6s ease-out;
+    
+    .wizard-title {
+      margin-bottom: 24px;
+      
+      .icon {
+        font-size: 48px;
+        display: block;
+        margin-bottom: 16px;
+        animation: pulse 2s infinite;
+      }
+      
+      h2 {
+        color: $text-primary;
+        font-size: 28px;
+        font-weight: 700;
+        margin: 0 0 8px 0;
+        background: linear-gradient(135deg, $primary-color, #8b5cf6);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+      }
+      
+      .subtitle {
+        color: $text-secondary;
+        font-size: 16px;
+        margin: 0;
+        line-height: 1.5;
+      }
+    }
+    
+    .wizard-progress {
+      @include card-style;
+      padding: 20px;
+      
+      .progress-bar {
+        width: 100%;
+        height: 8px;
+        background: $border-color;
+        border-radius: 4px;
+        overflow: hidden;
+        margin-bottom: 12px;
+        
+        .progress-fill {
+          height: 100%;
+          background: linear-gradient(90deg, $primary-color, #8b5cf6);
+          border-radius: 4px;
+          transition: width 0.5s ease;
+          animation: progressFill 1s ease-out;
+        }
+      }
+      
+      .progress-text {
+        color: $text-secondary;
+        font-size: 14px;
+        font-weight: 600;
+      }
+    }
+  }
+  
+  .wizard-steps {
+    .wizard-step {
+      @include card-style;
+      margin-bottom: 16px;
+      padding: 24px;
+      transition: all 0.3s ease;
+      animation: slideIn 0.4s ease-out;
+      
+      &.active {
+        border-color: $primary-color;
+        box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+      }
+      
+      &.completed {
+        border-color: $success-color;
+        background: linear-gradient(135deg, rgba(16, 185, 129, 0.05), rgba(16, 185, 129, 0.02));
+      }
+      
+      &.failed {
+        border-color: $error-color;
+        background: linear-gradient(135deg, rgba(239, 68, 68, 0.05), rgba(239, 68, 68, 0.02));
+      }
+      
+      .step-header {
+        display: flex;
+        align-items: center;
+        margin-bottom: 16px;
+        
+        .step-icon {
+          width: 48px;
+          height: 48px;
+          border-radius: 50%;
+          @include flex-center;
+          margin-right: 16px;
+          position: relative;
+          transition: all 0.3s ease;
+          
+          &.loading {
+            background: linear-gradient(135deg, $primary-color, #8b5cf6);
+            color: white;
+            
+            .loading-spinner {
+              width: 20px;
+              height: 20px;
+              border: 2px solid rgba(255, 255, 255, 0.3);
+              border-top: 2px solid white;
+              border-radius: 50%;
+              animation: spin 1s linear infinite;
+            }
+          }
+          
+          &.success {
+            background: $success-color;
+            color: white;
+            animation: fadeIn 0.5s ease-out;
+          }
+          
+          &.error {
+            background: $error-color;
+            color: white;
+            animation: fadeIn 0.5s ease-out;
+          }
+          
+          .icon-content {
+            font-size: 20px;
+            font-weight: bold;
+          }
+        }
+        
+        .step-content {
+          flex: 1;
+          
+          .step-title {
+            color: $text-primary;
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 4px;
+          }
+          
+          .step-description {
+            color: $text-secondary;
+            font-size: 14px;
+            line-height: 1.4;
+          }
+        }
+      }
+      
+      .step-feedback {
+        padding: 16px;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        transition: all 0.3s ease;
+        
+        &.success {
+          background: rgba(16, 185, 129, 0.1);
+          border: 1px solid rgba(16, 185, 129, 0.2);
+          color: $success-color;
+        }
+        
+        &.error {
+          background: rgba(239, 68, 68, 0.1);
+          border: 1px solid rgba(239, 68, 68, 0.2);
+          color: $error-color;
+        }
+        
+        &.loading {
+          background: rgba(99, 102, 241, 0.1);
+          border: 1px solid rgba(99, 102, 241, 0.2);
+          color: $primary-color;
+        }
+        
+        .feedback-icon {
+          font-size: 18px;
+          font-weight: bold;
+        }
+        
+        .feedback-text {
+          flex: 1;
+          font-weight: 500;
+        }
+        
+        .retry-btn {
+          @include button-style($primary-color);
+          padding: 8px 16px;
+          font-size: 12px;
+        }
+      }
+    }
+    
+    .wizard-complete {
+      @include card-style;
+      padding: 32px;
+      text-align: center;
+      animation: fadeIn 0.6s ease-out;
+      
+      .complete-content {
+        .complete-icon {
+          font-size: 64px;
+          margin-bottom: 16px;
+          animation: pulse 2s infinite;
+        }
+        
+        .complete-text {
+          h3 {
+            color: $text-primary;
+            font-size: 24px;
+            font-weight: 700;
+            margin: 0 0 8px 0;
+          }
+          
+          p {
+            color: $text-secondary;
+            font-size: 16px;
+            margin: 0 0 24px 0;
+            line-height: 1.5;
+          }
+        }
+        
+        .continue-btn {
+          @include button-style($success-color);
+          font-size: 16px;
+          padding: 16px 32px;
+        }
+      }
+    }
+    
+    .wizard-error {
+      @include card-style;
+      padding: 32px;
+      animation: fadeIn 0.6s ease-out;
+      
+      .error-content {
+        .error-icon {
+          font-size: 48px;
+          text-align: center;
+          margin-bottom: 16px;
+        }
+        
+        .error-text {
+          text-align: center;
+          margin-bottom: 24px;
+          
+          h3 {
+            color: $text-primary;
+            font-size: 20px;
+            font-weight: 700;
+            margin: 0 0 8px 0;
+          }
+          
+          p {
+            color: $text-secondary;
+            font-size: 14px;
+            margin: 0 0 16px 0;
+            line-height: 1.5;
+          }
+          
+          .error-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            text-align: left;
+            
+            li {
+              color: $error-color;
+              font-size: 14px;
+              margin-bottom: 4px;
+              padding-left: 16px;
+              position: relative;
+              
+              &::before {
+                content: '•';
+                position: absolute;
+                left: 0;
+                color: $error-color;
+              }
+            }
+          }
+        }
+        
+        .error-actions {
+          display: flex;
+          gap: 12px;
+          justify-content: center;
+          flex-wrap: wrap;
+          
+          .retry-all-btn {
+            @include button-style($primary-color);
+          }
+          
+          .continue-anyway-btn {
+            @include button-style($warning-color);
+          }
+        }
+      }
+    }
+  }
+  
+  .video-preview {
+    @include card-style;
+    margin-top: 24px;
+    overflow: hidden;
+    position: relative;
+    
+    video {
+      width: 100%;
+      height: 200px;
+      object-fit: cover;
+      border-radius: 8px;
+    }
+    
+    .preview-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.3);
+      @include flex-center;
+      
+      .preview-text {
+        color: white;
+        font-weight: 600;
+        font-size: 14px;
+        background: rgba(0, 0, 0, 0.5);
+        padding: 8px 16px;
+        border-radius: 20px;
+      }
+    }
+  }
+}
+
+.jitsi-container {
+  margin-top: 24px;
+  transition: opacity 0.3s ease;
+  
+  &.hidden {
+    opacity: 0;
+    pointer-events: none;
+  }
+}
+
+// Responsive Design
+@media (max-width: 768px) {
+  .media-test-wizard {
+    padding: 16px;
+    
+    .wizard-header {
+      .wizard-title {
+        h2 {
+          font-size: 24px;
+        }
+        
+        .subtitle {
+          font-size: 14px;
+        }
+      }
+    }
+    
+    .wizard-steps {
+      .wizard-step {
+        padding: 16px;
+        
+        .step-header {
+          .step-icon {
+            width: 40px;
+            height: 40px;
+            margin-right: 12px;
+          }
+          
+          .step-content {
+            .step-title {
+              font-size: 16px;
+            }
+            
+            .step-description {
+              font-size: 12px;
+            }
+          }
+        }
+      }
+      
+      .wizard-complete,
+      .wizard-error {
+        padding: 24px;
+      }
+    }
+  }
+}
+
+@media (max-width: 480px) {
+  .media-test-wizard {
+    .wizard-steps {
+      .wizard-step {
+        .step-feedback {
+          flex-direction: column;
+          align-items: flex-start;
+          gap: 8px;
+          
+          .retry-btn {
+            align-self: flex-end;
+          }
+        }
+      }
+      
+      .wizard-error {
+        .error-content {
+          .error-actions {
+            flex-direction: column;
+            
+            button {
+              width: 100%;
+            }
+          }
+        }
+      }
+    }
+  }
+}

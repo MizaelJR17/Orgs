@@ -1,0 +1,13 @@
+<div class="app-container">
+  <app-media-test-wizard
+    (testsCompleted)="onTestsCompleted($event)"
+    (continueClicked)="onContinue()"
+    (continueAnywayClicked)="onContinueAnyway()">
+    
+    <!-- Jitsi content will be inserted here -->
+    <div class="jitsi-placeholder" *ngIf="showJitsi">
+      <h3>Jitsi Meeting Interface</h3>
+      <p>Your meeting interface would appear here after media tests are completed.</p>
+    </div>
+  </app-media-test-wizard>
+</div>
