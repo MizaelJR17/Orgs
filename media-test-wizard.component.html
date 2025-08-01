@@ -1,0 +1,148 @@
+<div class="media-test-wizard">
+  <div class="wizard-header">
+    <div class="wizard-title">
+      <span class="icon">🎥</span>
+      <h2>Teste de Câmera & Microfone</h2>
+      <p class="subtitle">Verifique se seus dispositivos estão funcionando corretamente</p>
+    </div>
+    <div class="wizard-progress">
+      <div class="progress-bar">
+        <div class="progress-fill" [style.width.%]="getProgressPercentage()"></div>
+      </div>
+      <span class="progress-text">{{ getCompletedSteps() }}/{{ getTotalSteps() }}</span>
+    </div>
+  </div>
+
+  <div class="wizard-steps">
+    <div class="wizard-step" [ngClass]="{
+      'active': !videoTestSuccess && !videoTestFailed && !mediaTestCompleted,
+      'completed': videoTestSuccess,
+      'failed': videoTestFailed
+    }">
+      <div class="step-header">
+        <div class="step-icon" [ngClass]="{
+          'loading': !videoTestSuccess && !videoTestFailed && !mediaTestCompleted,
+          'success': videoTestSuccess,
+          'error': videoTestFailed
+        }">
+          <span class="icon-content">
+            {{ videoTestSuccess ? '✓' : videoTestFailed ? '✗' : '⏳' }}
+          </span>
+          <div class="loading-spinner" *ngIf="!videoTestSuccess && !videoTestFailed && !mediaTestCompleted"></div>
+        </div>
+        <div class="step-content">
+          <div class="step-title">Verificando Câmera</div>
+          <div class="step-description">Testando acesso à câmera do dispositivo</div>
+        </div>
+      </div>
+      <div class="step-feedback" [ngClass]="{
+        'success': videoTestSuccess,
+        'error': videoTestFailed,
+        'loading': !videoTestSuccess && !videoTestFailed && !mediaTestCompleted
+      }">
+        <ng-container *ngIf="videoTestSuccess">
+          <span class="feedback-icon">✓</span>
+          <span class="feedback-text">Câmera funcionando corretamente</span>
+        </ng-container>
+        <ng-container *ngIf="videoTestFailed">
+          <span class="feedback-icon">✗</span>
+          <span class="feedback-text">Falha ao acessar a câmera</span>
+          <button class="retry-btn" (click)="retryVideoTest()">Tentar Novamente</button>
+        </ng-container>
+        <ng-container *ngIf="!videoTestSuccess && !videoTestFailed && !mediaTestCompleted">
+          <span class="feedback-icon">⏳</span>
+          <span class="feedback-text">Inicializando teste de câmera...</span>
+        </ng-container>
+      </div>
+    </div>
+
+    <div class="wizard-step" [ngClass]="{
+      'active': !audioTestSuccess && !audioTestFailed && !mediaTestCompleted,
+      'completed': audioTestSuccess,
+      'failed': audioTestFailed
+    }">
+      <div class="step-header">
+        <div class="step-icon" [ngClass]="{
+          'loading': !audioTestSuccess && !audioTestFailed && !mediaTestCompleted,
+          'success': audioTestSuccess,
+          'error': audioTestFailed
+        }">
+          <span class="icon-content">
+            {{ audioTestSuccess ? '✓' : audioTestFailed ? '✗' : '⏳' }}
+          </span>
+          <div class="loading-spinner" *ngIf="!audioTestSuccess && !audioTestFailed && !mediaTestCompleted"></div>
+        </div>
+        <div class="step-content">
+          <div class="step-title">Verificando Microfone</div>
+          <div class="step-description">Testando acesso ao microfone do dispositivo</div>
+        </div>
+      </div>
+      <div class="step-feedback" [ngClass]="{
+        'success': audioTestSuccess,
+        'error': audioTestFailed,
+        'loading': !audioTestSuccess && !audioTestFailed && !mediaTestCompleted
+      }">
+        <ng-container *ngIf="audioTestSuccess">
+          <span class="feedback-icon">✓</span>
+          <span class="feedback-text">Microfone funcionando corretamente</span>
+        </ng-container>
+        <ng-container *ngIf="audioTestFailed">
+          <span class="feedback-icon">✗</span>
+          <span class="feedback-text">Falha ao acessar o microfone</span>
+          <button class="retry-btn" (click)="retryAudioTest()">Tentar Novamente</button>
+        </ng-container>
+        <ng-container *ngIf="!audioTestSuccess && !audioTestFailed && !mediaTestCompleted">
+          <span class="feedback-icon">⏳</span>
+          <span class="feedback-text">Inicializando teste de microfone...</span>
+        </ng-container>
+      </div>
+    </div>
+
+    <div class="wizard-complete" *ngIf="mediaTestCompleted && videoTestSuccess && audioTestSuccess">
+      <div class="complete-content">
+        <div class="complete-icon">🎉</div>
+        <div class="complete-text">
+          <h3>Testes Concluídos!</h3>
+          <p>Todos os dispositivos estão funcionando corretamente.</p>
+        </div>
+        <button class="continue-btn" (click)="onContinue()">
+          Continuar para Reunião
+        </button>
+      </div>
+    </div>
+
+    <div class="wizard-error" *ngIf="mediaTestCompleted && (!videoTestSuccess || !audioTestSuccess)">
+      <div class="error-content">
+        <div class="error-icon">⚠️</div>
+        <div class="error-text">
+          <h3>Problemas Detectados</h3>
+          <p>Alguns dispositivos não estão funcionando corretamente.</p>
+          <ul class="error-list">
+            <li *ngIf="!videoTestSuccess">• Câmera não acessível</li>
+            <li *ngIf="!audioTestSuccess">• Microfone não acessível</li>
+          </ul>
+        </div>
+        <div class="error-actions">
+          <button class="retry-all-btn" (click)="retryAllTests()">
+            Testar Novamente
+          </button>
+          <button class="continue-anyway-btn" (click)="onContinueAnyway()">
+            Continuar Mesmo Assim
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Video Preview -->
+  <div class="video-preview" *ngIf="showVideoPreview">
+    <video #videoElement autoplay muted playsinline></video>
+    <div class="preview-overlay">
+      <span class="preview-text">Visualização da Câmera</span>
+    </div>
+  </div>
+</div>
+
+<div id="jitsi-container" class="jitsi-container" [ngClass]="{'hidden': !mediaTestCompleted}">
+  <ng-content></ng-content>
+</div>
